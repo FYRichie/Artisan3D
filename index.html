@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artisan3D: Reconstructing 3D Indoor Scenes with Agents</title>
+<meta name="description" content="Artisan3D reconstructs an editable 3D indoor scene from multi-view images with agents that disambiguate geometry, materials, and lighting.">
+<meta property="og:title" content="Artisan3D">
+<meta property="og:description" content="Reconstructing 3D indoor scenes with agents that disambiguate geometry, materials, and lighting.">
+<meta property="og:image" content="assets/build/final.webp">
+<link rel="stylesheet" href="style.css?v=15">
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-text">
+    <h1>
+      <span class="name">Artisan3D</span>: Reconstructing 3D indoor scenes with agents that disambiguate geometry, materials, and lighting
+    </h1>
+    <p class="authors">
+      <span>Yu Fu<sup>1</sup></span>
+      <span>Mohana Kannan Ravikumar<sup>1</sup></span>
+      <span>Tanishq Singh Rathore<sup>1</sup></span>
+      <span>Sunghyun Cho<sup>2</sup></span>
+      <span>Ravi Ramamoorthi<sup>1</sup></span>
+      <span>Manmohan Chandraker<sup>1</sup></span>
+    </p>
+    <p class="affiliations"><sup>1</sup>University of California, San Diego <sup>2</sup>Pohang University of Science and Technology</p>
+    <nav class="links" aria-label="Paper resources">
+      <a class="link" data-link="arxiv">arXiv</a>
+      <a class="link" data-link="code">Code</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="plate" id="demo">
+  <h2>Walk through a reconstructed scene</h2>
+  <p class="lead">The output is a 3D scene with fully decomposed and disentangled geometry, materials, and lighting. Look around it and move away from the input views.</p>
+  <div class="cmp-block viewer" id="viewer">
+    <div class="cmp-controls">
+      <div class="seg" role="group" aria-label="Rendering" data-role="renderers"></div>
+      <div class="seg seg-row" role="group" aria-label="Go to input view" data-role="views"></div>
+    </div>
+    <div>
+      <div class="viewer-stage">
+        <img class="viewer-poster" src="assets/build/final.webp" alt="The reconstructed scene at an input view.">
+        <button type="button" class="viewer-start">Open the 3D scene</button>
+        <p class="viewer-status" hidden aria-live="polite"></p>
+      </div>
+      <p class="caption">Drag to look around. Scroll, pinch, or press W A S D to move, and Q or E to go down or up. With baked light, the scene's lighting was path traced once and stored on the surfaces, and only the floor reflections are drawn live. Path tracing in the browser needs a desktop graphics card: the picture is grainy while the camera moves, and is sampled and then denoised once the camera rests. Glass is not shown in either.</p>
+    </div>
+  </div>
+</section>
+
+<section class="plate" id="ambiguity">
+  <h2>Regions that look alike, with different causes</h2>
+  <p class="lead">A bright patch on a floor can be pale material or sunlight. A mirror shows a room reflection. Glass shows what is behind it. Each needs a different explanation in geometry, materials, and lighting.</p>
+  <a class="sheet" href="assets/figure/teaser.webp"><img src="assets/figure/teaser.webp" loading="lazy" alt="Teaser figure: three ambiguous cases in an input view with the albedo of each method, the reconstructed objects, background textures and lighting, and the re-render with four edits."></a>
+  <p class="caption">Left: three ambiguous cases in an input view. For each case, the ground-truth albedo is next to the Artisan3D albedo and two baselines, each tagged as right (R), wrong in material or lighting (W), or wrong in geometry (G). Artisan3D explains the bright floor by sunlight, the mirror by reflection, and the glass by transmission. Top right: the reconstructed textured objects, background textures, and lighting. Bottom right: our re-render of the view and four edits.</p>
+</section>
+
+<section class="plate" id="method">
+  <h2>How it works</h2>
+  <p class="lead">A planner dispatches five stage agents, one at a time. Each agent works in Blender with its tools and skills. After every stage call, verification compares the scene with every input view, and the planner decides what to dispatch next. Point at a part of the figure, or pick one below it, to see that part in one run.</p>
+  <div class="pipe" id="pipe">
+    <div class="sheet pipe-figure">
+      <img src="assets/figure/pipeline.webp" alt="Overview of Artisan3D: input images, preprocessing, the planner and five stage agents with Blender, tools and skills, the stage outputs, the renderer, and verification with metric error maps and a VLM judge.">
+      <button type="button" class="pipe-spot" data-part="planning" style="left:23.3%;top:6.9%;width:44.3%;height:30.3%" data-tip="Adaptive planning: a planner and five stage agents"><span>Adaptive planning</span></button>
+      <button type="button" class="pipe-spot" data-part="tools" style="left:43.8%;top:37.7%;width:11%;height:6.5%" data-tip="Tools: what an agent can call"><span>Tools</span></button>
+      <button type="button" class="pipe-spot" data-part="skills" style="left:55.4%;top:37.7%;width:11.3%;height:6.5%" data-tip="Skills: knowledge an agent reads"><span>Skills</span></button>
+      <button type="button" class="pipe-spot" data-part="verification" style="left:23.3%;top:63.4%;width:44.3%;height:32.8%" data-tip="Verification: metrics, error maps and a VLM judge"><span>Verification</span></button>
+      <button type="button" class="pipe-spot" data-part="outputs" style="left:70.5%;top:0.2%;width:29.3%;height:51.7%" data-tip="Stage outputs: meshes, placement, textures, lighting"><span>Stage outputs</span></button>
+    </div>
+    <div class="pipe-tabs" role="tablist" aria-label="Part of the system">
+      <button type="button" role="tab" data-part="planning">Adaptive planning</button>
+      <button type="button" role="tab" data-part="tools">Tools</button>
+      <button type="button" role="tab" data-part="skills">Skills</button>
+      <button type="button" role="tab" data-part="verification">Verification</button>
+      <button type="button" role="tab" data-part="outputs">Stage outputs</button>
+    </div>
+
+    <div class="pipe-panel" data-part="planning" hidden>
+      <div class="pipe-text">
+        <p>The planner reads each verification report, finds the remaining error in a view and a region, and dispatches the stage that should work on it. The order of the stages is decided during the run.</p>
+        <dl class="agents">
+          <dt data-stage="object_3d">Object 3D</dt><dd>builds every object as a mesh in canonical space.</dd>
+          <dt data-stage="background">Background</dt><dd>builds the room: walls, floors and ceiling as closed parts, with an opening for each window.</dd>
+          <dt data-stage="transformation">Transformation</dt><dd>moves every object to its place in the room, at its true size, resting on what holds it.</dd>
+          <dt data-stage="texture">Texture</dt><dd>reconstructs the material maps of every surface: albedo, roughness, metallic, transparency and normals.</dd>
+          <dt data-stage="lighting">Lighting</dt><dd>builds the sun, the indoor light sources and an environment map.</dd>
+        </dl>
+      </div>
+      <div>
+        <p class="pipe-title">The stage calls of this run, in the order the planner dispatched them</p>
+        <ol class="calls" id="pipe-calls"></ol>
+      </div>
+    </div>
+
+    <div class="pipe-panel" data-part="tools" hidden>
+      <div class="pipe-text">
+        <p>A tool is code an agent calls from Blender. The tools cover materials and lighting as well as geometry. Each row on the right is one call from a run, with the agent's input on the left.</p>
+        <dl class="agents">
+          <dt>Generation</dt><dd>returns a mesh or an albedo from a view and a mask, which the agent then edits.</dd>
+          <dt>Region</dt><dd>turns a point and a box picked in a view into a region on the UV maps, which the agent fills.</dd>
+          <dt>Fitting</dt><dd>optimizes material or lighting values against the input views and suggests them.</dd>
+          <dt>Measuring</dt><dd>returns a quantity from picks in the views, such as the direction of the sun from a sunlit patch and its window.</dd>
+        </dl>
+      </div>
+      <a class="sheet" href="assets/figure/tools.webp"><img src="assets/figure/tools.webp" loading="lazy" alt="One call of each kind of tool: generation, region, fitting and measuring, each with its input and result."></a>
+    </div>
+
+    <div class="pipe-panel" data-part="skills" hidden>
+      <div class="pipe-text">
+        <p>A skill is a text file. A stage skill documents the workflow of one stage and is loaded with every call of that stage. A case skill is about one ambiguous observation: it lists the explanations that fit it and the test that tells them apart.</p>
+        <div class="toggle" role="group" aria-label="Kind of skill">
+          <button type="button" data-skills="stage_skills" aria-pressed="true">Stage skills</button>
+          <button type="button" data-skills="case_skills" aria-pressed="false">Case skills</button>
+        </div>
+      </div>
+      <ul class="files" id="pipe-skills"></ul>
+    </div>
+
+    <div class="pipe-panel pipe-panel-wide" data-part="verification" hidden>
+      <div class="pipe-text">
+        <p>Verification is a separate module that the agents cannot change, so no agent judges its own work. It runs each time a stage returns. Below is one full output from this run: a photometric report, the geometry report before it, and the judge's text for one view.</p>
+      </div>
+      <div class="report" id="pipe-report"></div>
+    </div>
+
+    <div class="pipe-panel pipe-panel-wide" data-part="outputs" hidden>
+      <div class="toggle" role="group" aria-label="Stage output">
+        <button type="button" data-output="objects" aria-pressed="true">Object-3D</button>
+        <button type="button" data-output="room" aria-pressed="false">Background</button>
+        <button type="button" data-output="placement" aria-pressed="false">Transformation</button>
+        <button type="button" data-output="textures" aria-pressed="false">Texture</button>
+        <button type="button" data-output="lighting" aria-pressed="false">Lighting</button>
+      </div>
+      <div class="output" data-output="objects">
+        <div class="seg" role="group" aria-label="Object" id="pipe-objects"></div>
+        <div class="fit-model"><div class="model" id="pipe-object"></div><p class="caption">The object mesh. Drag to rotate, scroll or pinch to zoom.</p></div>
+      </div>
+      <div class="output" data-output="room" hidden>
+        <div class="pipe-text">
+          <p>The Background agent's room mesh, coloured by its surface normal. Every part is closed and has thickness, and each window is an opening.</p>
+          <div class="seg seg-row" role="group" aria-label="Go to input view" id="pipe-room-views"></div>
+        </div>
+        <div class="fit-model">
+          <div class="model walk" id="pipe-room"></div>
+          <p class="caption">Drag to look around. Scroll, pinch, or press W A S D to move, and Q or E to go down or up.</p>
+        </div>
+      </div>
+      <div class="output" data-output="placement" hidden>
+        <p class="pipe-text">Transformation moves each object from canonical space to its place in the room.</p>
+        <video class="film film-small" controls loop muted playsinline preload="none" poster="assets/video/placement.webp"><source src="assets/video/placement.mp4" type="video/mp4"></video>
+      </div>
+      <div class="output" data-output="textures" hidden>
+        <div class="cmp-controls">
+          <div class="seg" role="group" aria-label="Surface" id="pipe-units"></div>
+          <div class="seg" role="group" aria-label="Map" id="pipe-maps"></div>
+        </div>
+        <div class="fit-zoom">
+          <div class="zoom" id="pipe-zoom" tabindex="0" aria-label="Texture map. Scroll to zoom, drag to move, double-click to reset."><img alt=""></div>
+          <p class="caption">Scroll or pinch to zoom, drag to move, double-click to reset.</p>
+        </div>
+      </div>
+      <div class="output" data-output="lighting" hidden>
+        <div class="pipe-text">
+          <p>Lighting has three parts in this scene. <span id="pipe-sun"></span></p>
+          <div class="seg" role="group" aria-label="Lights that are on" id="pipe-lights"></div>
+        </div>
+        <div class="fit-light">
+          <img class="light-view" id="pipe-light" src="assets/build/final.webp" alt="">
+          <p class="caption">A single source is brightened to its own range, so its images are not on the same scale as the scene with all three.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="plate" id="run">
+  <h2>One ambiguity resolved in a run</h2>
+  <p class="lead">Midway through this run, the shaded walls render darker than in the input images. Is their albedo too dark, or is light missing from the room? This two-minute part of our video follows the agents from the symptom to the correction.</p>
+  <video class="film" controls preload="none" poster="assets/video/ambiguity.webp">
+    <source src="assets/video/ambiguity.mp4" type="video/mp4">
+  </video>
+</section>
+
+<section class="plate" id="comparison">
+  <h2>Re-rendering at a test view</h2>
+  <p class="lead">Ten scenes, three test views each. Drag across the image to compare a method's render with the ground truth at a view that no method saw.</p>
+  <div class="cmp-block" id="cmp-recon">
+    <div class="cmp-controls">
+      <div class="seg seg-two" role="group" aria-label="Scene" data-role="rows"></div>
+      <div class="seg seg-row" role="group" aria-label="Test view" data-role="views"></div>
+      <div class="seg" role="group" aria-label="Method" data-role="methods"></div>
+    </div>
+    <div class="cmp" style="--pos:50%">
+      <img class="cmp-right" alt="">
+      <img class="cmp-left" alt="">
+      <span class="cmp-tag cmp-tag-left"></span>
+      <span class="cmp-tag cmp-tag-right"></span>
+      <span class="cmp-line" aria-hidden="true"></span>
+      <input class="cmp-range" type="range" min="0" max="100" step="0.1" value="50" aria-label="Position of the divider between the two images">
+    </div>
+  </div>
+</section>
+
+<section class="plate" id="edits">
+  <h2>Edits</h2>
+  <p class="lead">The reconstruction is a 3D scene with materials and lighting, so it can be edited. Drag to compare the view before the edit with a method's render after it.</p>
+  <div class="cmp-block" id="cmp-edits">
+    <div class="cmp-controls">
+      <div class="seg seg-long" role="group" aria-label="Edit" data-role="rows"></div>
+      <div class="seg" role="group" aria-label="Method" data-role="methods"></div>
+    </div>
+    <div class="cmp" style="--pos:50%">
+      <img class="cmp-right" alt="">
+      <img class="cmp-left" alt="">
+      <span class="cmp-tag cmp-tag-left"></span>
+      <span class="cmp-tag cmp-tag-right"></span>
+      <span class="cmp-line" aria-hidden="true"></span>
+      <input class="cmp-range" type="range" min="0" max="100" step="0.1" value="50" aria-label="Position of the divider between the two images">
+    </div>
+  </div>
+</section>
+
+<section class="prose" id="bibtex">
+  <h2>BibTeX</h2>
+  <div class="body">
+    <!-- Replace the note with the arXiv number for the release. -->
+    <pre class="bib"><code id="bib">@article{artisan3d,
+  title  = {Artisan3D: Reconstructing 3D Indoor Scenes with Agents that
+            Disambiguate Geometry, Materials, and Lighting},
+  author = {Fu, Yu and Ravikumar, Mohana Kannan and Rathore, Tanishq Singh and
+            Cho, Sunghyun and Ramamoorthi, Ravi and Chandraker, Manmohan},
+  year   = {2026},
+  note   = {arXiv preprint, number to be added}
+}</code></pre>
+    <button type="button" class="copy" id="copy-bib">Copy BibTeX</button>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>Synthetic scenes are from Hypersim and from Benedikt Bitterli's rendering resources.</p>
+</footer>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+  "three/examples/jsm/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+  "three-mesh-bvh": "https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.8/build/index.module.js",
+  "three-gpu-pathtracer": "https://cdn.jsdelivr.net/npm/three-gpu-pathtracer@0.0.23/build/index.module.js"
+} }
+</script>
+<script src="script.js?v=15"></script>
+<script src="pipeline.js?v=15"></script>
+<script type="module" src="viewer.js?v=15"></script>
+</body>
+</html>
