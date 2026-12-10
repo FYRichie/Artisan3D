@@ -1,0 +1,8 @@
+{
+  "name": "artisan3d",
+  "description": "Artisan3D on Claude Code + a headless Blender MCP server.",
+  "skills": [
+    "./skills/",
+    "./skill_cases/"
+  ]
+}

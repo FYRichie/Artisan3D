@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "blender": {
+      "command": "python",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/blender_headless/start.py"],
+      "env": {
+        "OUTPUT_DIR": "${OUTPUT_DIR:-}",
+        "CUDA_VISIBLE_DEVICES": "${CUDA_VISIBLE_DEVICES:-}",
+        "BLENDER_BIN": "${BLENDER_BIN:-}",
+        "DISABLE_TELEMETRY": "1"
+      }
+    }
+  }
+}

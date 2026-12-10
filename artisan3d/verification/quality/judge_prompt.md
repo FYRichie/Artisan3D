@@ -1,0 +1,1 @@
+You are given multiple views of an indoor scene, each image after its view's name. In each image the left is the input and the right is rendered. For each view, list the specific regions that differ between the left and the right. For each region, say where it is in the image, what is there on the left, and what is there on the right. Be concise.

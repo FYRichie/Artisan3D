@@ -1,0 +1,59 @@
+{
+  "agent": "artisan3d:planner",
+  "effortLevel": "medium",
+  "alwaysThinkingEnabled": true,
+  "env": {
+    "BASH_DEFAULT_TIMEOUT_MS": "5400000",
+    "BASH_MAX_TIMEOUT_MS": "5400000",
+    "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1",
+    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "40"
+  },
+  "modelSettings": {
+    "claude-fable-5-1": {
+      "effortLevel": "medium"
+    },
+    "claude-opus-5-5": {
+      "effortLevel": "high"
+    },
+    "claude-sonnet-5-5": {
+      "effortLevel": "low"
+    }
+  },
+  "permissions": {
+    "allow": [
+      "Read(/${REPO}/artisan3d/**)",
+      "Read(/${OUTPUT_DIR}/**)",
+      "Read(//tmp/**)",
+      "Write(/${OUTPUT_DIR}/**/*.py)",
+      "Edit(/${OUTPUT_DIR}/**/*.py)",
+      "Write(//tmp/**)",
+      "Edit(//tmp/**)",
+      "mcp__plugin_artisan3d_blender__execute_blender_code",
+      "mcp__plugin_artisan3d_blender__get_scene_info",
+      "Bash(mkdir *)",
+      "Bash(cp * *.py)",
+      "Bash(ls *)",
+      "Bash(python artisan3d/tools/*)",
+      "Bash(python artisan3d/forkable/*)",
+      "Bash(python3 artisan3d/tools/*)",
+      "Bash(python3 artisan3d/forkable/*)",
+      "Bash(OUTPUT_DIR=* python artisan3d/tools/*)",
+      "Bash(OUTPUT_DIR=* python artisan3d/forkable/*)"
+    ],
+    "deny": [
+      "Edit(/${REPO}/**)",
+      "Write(/${REPO}/**)",
+      "mcp__plugin_artisan3d_blender__generate_3d",
+      "mcp__plugin_artisan3d_blender__import_asset",
+      "mcp__plugin_artisan3d_blender__search_assets",
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(git checkout *)",
+      "Bash(git reset *)",
+      "Bash(git stash)",
+      "Bash(git stash *)",
+      "Bash(pip install *)",
+      "Bash(conda install *)"
+    ]
+  }
+}

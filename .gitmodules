@@ -1,0 +1,36 @@
+[submodule "third_party/blender-mcp"]
+	path = third_party/blender-mcp
+	url = https://github.com/ahujasid/blender-mcp.git
+[submodule "third_party/DPI"]
+	path = third_party/DPI
+	url = https://github.com/LinjieLyu/DPI.git
+[submodule "third_party/FlexGEMM"]
+	path = third_party/FlexGEMM
+	url = https://github.com/JeffreyXiang/FlexGEMM.git
+[submodule "third_party/mast3r"]
+	path = third_party/mast3r
+	url = https://github.com/naver/mast3r.git
+[submodule "third_party/MoGe"]
+	path = third_party/MoGe
+	url = https://github.com/microsoft/MoGe.git
+[submodule "third_party/mvinverse"]
+	path = third_party/mvinverse
+	url = https://github.com/Maddog241/mvinverse.git
+[submodule "third_party/sam3"]
+	path = third_party/sam3
+	url = https://github.com/facebookresearch/sam3.git
+[submodule "third_party/sam-3d-objects"]
+	path = third_party/sam-3d-objects
+	url = https://github.com/facebookresearch/sam-3d-objects.git
+[submodule "third_party/SegviGen"]
+	path = third_party/SegviGen
+	url = https://github.com/Nelipot-Lee/SegviGen.git
+[submodule "third_party/TRELLIS.2"]
+	path = third_party/TRELLIS.2
+	url = https://github.com/microsoft/TRELLIS.2.git
+[submodule "third_party/utils3d-moge"]
+	path = third_party/utils3d-moge
+	url = https://github.com/EasternJournalist/utils3d-moge.git
+[submodule "third_party/vggt-omega"]
+	path = third_party/vggt-omega
+	url = https://github.com/facebookresearch/vggt-omega.git

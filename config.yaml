@@ -1,0 +1,22 @@
+output_dir: /path/to/runs/my_run
+data_root: /path/to/data
+scene: my_scene
+frames: [0, 10, 20, 30, 40, 50, 60, 70, 80, 90]
+heldout: []
+heldout_dir: ""
+skip_stages: []
+gpus: "0"
+blender_bin: ~/blender-5.1.0-linux-x64/blender
+quality_floor_psnr: 16
+quality_floor_ssim: 0.4
+quality_floor_lpips: 0.45
+stage_minutes:
+  object_3d: 60
+  background: 30
+  transformation_per_object: 10
+  texture_per_unit: 10
+  lighting: 30
+  lighting_per_light_source: 10
+stop_gate: true
+judge_model: sonnet
+judge_effort: low

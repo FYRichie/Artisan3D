@@ -1,0 +1,133 @@
+{
+  "description": "Artisan3D run hooks: the repo and env stay read-only and agent-written code runs behind the write sandbox (guard_bash); a stage is dispatched only when enabled and its inputs are on disk (dispatch); each stage agent runs on a clock (object_3d 60 min, background 30, transformation 10 per object, texture 10 per unit, lighting 30 + 10 per light source) and leaves only complete or out of time; after each stage returns the planner reads its completeness and, once their stages are complete, the geometric and photometric readings over every view, and for a reading that misses a floor the text of a judge with no history on each view (verification/quality/judge.py); the planner stops only when every enabled stage is complete and the photometric floors (QUALITY_FLOOR_PSNR/SSIM/LPIPS) are met (run_stop); no call waits on a permission dialog (no_prompt).",
+  "hooks": {
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/clock.py"
+            ],
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/guard_bash.py"
+            ],
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/dispatch.py"
+            ],
+            "timeout": 120
+          }
+        ]
+      },
+      {
+        "matcher": "SubagentHandback",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/stage_stop.py"
+            ],
+            "timeout": 300,
+            "statusMessage": "Checking the stage is complete"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/clock.py"
+            ],
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/stage_stop.py"
+            ],
+            "timeout": 300,
+            "statusMessage": "Checking the stage is complete"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/readings.py"
+            ],
+            "timeout": 3600,
+            "statusMessage": "Measuring the scene against the input views"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/run_stop.py"
+            ],
+            "timeout": 900,
+            "statusMessage": "Checking the run is complete"
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/no_prompt.py"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
