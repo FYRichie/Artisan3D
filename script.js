@@ -1,7 +1,7 @@
 // Links for the release. A link left empty shows as "coming soon".
 const LINKS = {
   arxiv: "https://arxiv.org/abs/2612.14445",
-  code: "",
+  code: "https://github.com/FYRichie/Artisan3D",
 };
 
 for (const a of document.querySelectorAll("[data-link]")) {
