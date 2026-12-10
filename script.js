@@ -1,6 +1,6 @@
 // Links for the release. A link left empty shows as "coming soon".
 const LINKS = {
-  arxiv: "",
+  arxiv: "https://arxiv.org/abs/2612.14445",
   code: "",
 };
 
