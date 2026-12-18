@@ -10,78 +10,89 @@ for (const a of document.querySelectorAll("[data-link]")) {
   else { a.classList.add("is-soon"); a.setAttribute("aria-disabled", "true"); }
 }
 
-// ---------- before / after comparisons ----------
+// ---------- image comparisons ----------
 const METHODS = [
   ["ours", "Artisan3D (ours)"],
   ["litereality", "LiteReality-Agent"],
-  ["claude", "Claude + BlenderMCP"],
+  ["blendermcp", "Claude + BlenderMCP"],
   ["iif", "IIF"],
   ["iris", "IRIS"],
 ];
 
-function compare(rootId, { rows, methods, left, src }) {
-  const root = document.getElementById(rootId);
-  const box = root.querySelector(".cmp");
-  const [imRight, imLeft] = box.querySelectorAll("img");
-  const tagLeft = box.querySelector(".cmp-tag-left"), tagRight = box.querySelector(".cmp-tag-right");
-  const range = box.querySelector(".cmp-range");
-  const rowBox = root.querySelector('[data-role="rows"]'), methodBox = root.querySelector('[data-role="methods"]');
-  const viewBox = root.querySelector('[data-role="views"]');      // only where a row has several views
-  let row = rows[0], method = methods[0][0], view = 0;
-
-  const button = (label, onClick) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.textContent = label;
-    b.addEventListener("click", onClick);
-    return b;
-  };
-  const rowButtons = rows.map((r) => rowBox.appendChild(button(r.label, () => { row = r; draw(); })));
-  const methodButtons = methods.map(([id, label]) => methodBox.appendChild(button(label, () => { method = id; draw(); })));
-  const viewButtons = viewBox ? rows[0].views.map((_, i) => viewBox.appendChild(button(i + 1, () => { view = i; draw(); }))) : [];
-
-  function draw() {
-    // a row lists its methods (per view when it has views), or the ones it lacks
-    const has = (id) => (row.views ? row.views[view].includes(id) : !(row.missing || []).includes(id) && (id !== "gt" || row.gt));
-    if (!has(method)) method = methods[0][0];
-    rowButtons.forEach((b, i) => b.setAttribute("aria-pressed", rows[i] === row));
-    viewButtons.forEach((b, i) => b.setAttribute("aria-pressed", i === view));
-    methodButtons.forEach((b, i) => {
-      b.disabled = !has(methods[i][0]);
-      b.setAttribute("aria-pressed", methods[i][0] === method);
-    });
-    const name = methods.find(([id]) => id === method)[1];
-    imLeft.src = src(row, left.id, view);
-    imLeft.alt = `${left.label}: ${row.label}`;
-    imRight.src = src(row, method, view);
-    imRight.alt = `${name}: ${row.label}`;
-    tagLeft.textContent = left.label;
-    tagRight.textContent = name;
-  }
-  range.addEventListener("input", () => box.style.setProperty("--pos", range.value + "%"));
-  draw();
+function button(label, onClick) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = label;
+  b.addEventListener("click", onClick);
+  return b;
 }
 
-const EDIT_FILE = { claude: "blendermcp" };
-const EDIT_ID = { blendermcp: "claude" };      // the figures' file names say blendermcp
-fetch("assets/rerender/index.json", { cache: "no-cache" }).then((r) => r.json()).then((scenes) => compare("cmp-recon", {
-  rows: scenes.map((s) => ({ ...s, views: s.views.map((v) => v.map((m) => EDIT_ID[m] || m)) })),
-  methods: METHODS,
-  left: { id: "gt", label: "Ground truth" },
-  src: (row, m, view) => `assets/rerender/${row.id}_${view}_${EDIT_FILE[m] || m}.webp`,
-}));
+// One image with its label. set(label, src, why): without src the tile says why it is empty.
+function tile(box) {
+  const a = document.createElement("a");
+  a.className = "tile";
+  a.target = "_blank";
+  a.rel = "noopener";
+  a.innerHTML = '<img alt=""><span class="tile-tag"></span><span class="tile-note"></span>';
+  box.appendChild(a);
+  const [img, tag, note] = a.children;
+  return (label, src, why, alt) => {
+    a.classList.toggle("is-empty", !src);
+    a.classList.toggle("is-ours", label === METHODS[0][1]);
+    tag.textContent = label;
+    note.textContent = src ? "" : why;
+    img.alt = src ? alt : "";
+    if (src) { a.href = src; img.src = src; }
+    else { a.removeAttribute("href"); img.removeAttribute("src"); }
+  };
+}
 
-compare("cmp-edits", {
-  rows: [
-    { id: "material_real", label: "Material, real scene: the floor becomes dark grey stone tiles" },
-    { id: "lighting_real", label: "Lighting, real scene: the room at sunrise" },
-    { id: "material_synthetic", label: "Material, synthetic scene: the dining table becomes clear glass", gt: true },
-    { id: "lighting_synthetic", label: "Lighting, synthetic scene: later in the day, the sun has moved", gt: true },
-  ],
-  methods: [...METHODS, ["gt", "Ground-truth edit"]],
-  left: { id: "original", label: "Before the edit" },
-  src: (row, m) => `assets/edits/${row.id}_${EDIT_FILE[m] || m}.webp`,
+fetch("assets/rerender/index.json", { cache: "no-cache" }).then((r) => r.json()).then((scenes) => {
+  const root = document.getElementById("cmp-recon");
+  const rowBox = root.querySelector('[data-role="rows"]'), viewBox = root.querySelector('[data-role="views"]');
+  const shown = [["gt", "Ground truth"], ...METHODS];
+  const tiles = shown.map(() => tile(root.querySelector('[data-role="tiles"]')));
+  let scene = scenes[0], view = 0;
+  const sceneButtons = scenes.map((s) => rowBox.appendChild(button(s.label, () => { scene = s; draw(); })));
+  const viewButtons = scenes[0].views.map((_, i) => viewBox.appendChild(button(i + 1, () => { view = i; draw(); })));
+
+  function draw() {
+    sceneButtons.forEach((b, i) => b.setAttribute("aria-pressed", scenes[i] === scene));
+    viewButtons.forEach((b, i) => b.setAttribute("aria-pressed", i === view));
+    shown.forEach(([id, label], i) => tiles[i](
+      label, scene.views[view].includes(id) && `assets/rerender/${scene.id}_${view}_${id}.webp`,
+      "No result", `${label}: ${scene.label}, test view ${view + 1}`));
+  }
+  draw();
 });
+
+{
+  // real: a photograph, no ground truth after the edit.
+  const rows = [
+    { id: "material_real", label: "Material, real scene: the floor becomes dark grey stone tiles", real: true },
+    { id: "lighting_real", label: "Lighting, real scene: the room at sunrise", real: true },
+    { id: "material_synthetic", label: "Material, synthetic scene: the dining table becomes clear glass" },
+    { id: "lighting_synthetic", label: "Lighting, synthetic scene: later in the day, the sun has moved" },
+  ];
+  const root = document.getElementById("cmp-edits");
+  const rowBox = root.querySelector('[data-role="rows"]'), methodBox = root.querySelector('[data-role="methods"]');
+  const tiles = [0, 1, 2, 3].map(() => tile(root.querySelector('[data-role="tiles"]')));
+  let row = rows[0], method = METHODS[0];
+  const rowButtons = rows.map((r) => rowBox.appendChild(button(r.label, () => { row = r; draw(); })));
+  const methodButtons = METHODS.map((m) => methodBox.appendChild(button(m[1], () => { method = m; draw(); })));
+
+  function draw() {
+    rowButtons.forEach((b, i) => b.setAttribute("aria-pressed", rows[i] === row));
+    methodButtons.forEach((b, i) => b.setAttribute("aria-pressed", METHODS[i] === method));
+    const [id, name] = method, at = `assets/edits/${row.id}`, truth = row.real ? "Photograph" : "Ground truth";
+    tiles[0](truth, `${at}_original.webp`, "", `${truth} before the edit: ${row.label}`);
+    tiles[1]("Ground truth", !row.real && `${at}_gt.webp`, "A real scene has no ground truth after the edit",
+      `Ground truth after the edit: ${row.label}`);
+    tiles[2](name, `${at}_${id}_before.webp`, "", `${name} before the edit: ${row.label}`);
+    tiles[3](name, `${at}_${id}.webp`, "", `${name} after the edit: ${row.label}`);
+  }
+  draw();
+}
 
 // ---------- the 3D viewer could not start ----------
 // viewer.js is a module. A browser does not run it when the page is opened as a file, or when its libraries fail to load.

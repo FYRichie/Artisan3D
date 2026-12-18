@@ -8,7 +8,7 @@
 <meta property="og:title" content="Artisan3D">
 <meta property="og:description" content="Reconstructing 3D indoor scenes with agents that disambiguate geometry, materials, and lighting.">
 <meta property="og:image" content="assets/build/final.webp">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 
@@ -189,39 +189,27 @@
 
 <section class="plate" id="comparison">
   <h2>Re-rendering at a test view</h2>
-  <p class="lead">Ten scenes, three test views each. Drag across the image to compare a method's render with the ground truth at a view that no method saw.</p>
-  <div class="cmp-block" id="cmp-recon">
-    <div class="cmp-controls">
-      <div class="seg seg-two" role="group" aria-label="Scene" data-role="rows"></div>
+  <p class="lead">Ten scenes, three test views each. Every method's render of a view that no method saw, next to the ground truth. Select an image to open it at full size.</p>
+  <div class="tiles-block" id="cmp-recon">
+    <div class="tiles-controls">
+      <div class="seg seg-row seg-names" role="group" aria-label="Scene" data-role="rows"></div>
       <div class="seg seg-row" role="group" aria-label="Test view" data-role="views"></div>
-      <div class="seg" role="group" aria-label="Method" data-role="methods"></div>
     </div>
-    <div class="cmp" style="--pos:50%">
-      <img class="cmp-right" alt="">
-      <img class="cmp-left" alt="">
-      <span class="cmp-tag cmp-tag-left"></span>
-      <span class="cmp-tag cmp-tag-right"></span>
-      <span class="cmp-line" aria-hidden="true"></span>
-      <input class="cmp-range" type="range" min="0" max="100" step="0.1" value="50" aria-label="Position of the divider between the two images">
-    </div>
+    <div class="tiles tiles-3" data-role="tiles"></div>
   </div>
 </section>
 
 <section class="plate" id="edits">
   <h2>Edits</h2>
-  <p class="lead">The reconstruction is a 3D scene with materials and lighting, so it can be edited. Drag to compare the view before the edit with a method's render after it.</p>
+  <p class="lead">The reconstruction is a 3D scene with materials and lighting, so it can be edited. The top row is the ground truth before and after the edit, and the bottom row is a method's render before and after the same edit. A real scene has no ground truth after the edit.</p>
   <div class="cmp-block" id="cmp-edits">
     <div class="cmp-controls">
       <div class="seg seg-long" role="group" aria-label="Edit" data-role="rows"></div>
       <div class="seg" role="group" aria-label="Method" data-role="methods"></div>
     </div>
-    <div class="cmp" style="--pos:50%">
-      <img class="cmp-right" alt="">
-      <img class="cmp-left" alt="">
-      <span class="cmp-tag cmp-tag-left"></span>
-      <span class="cmp-tag cmp-tag-right"></span>
-      <span class="cmp-line" aria-hidden="true"></span>
-      <input class="cmp-range" type="range" min="0" max="100" step="0.1" value="50" aria-label="Position of the divider between the two images">
+    <div class="tiles tiles-2" data-role="tiles">
+      <p class="tiles-head">Before the edit</p>
+      <p class="tiles-head">After the edit</p>
     </div>
   </div>
 </section>
@@ -256,7 +244,7 @@
   "three-gpu-pathtracer": "https://cdn.jsdelivr.net/npm/three-gpu-pathtracer@0.0.23/build/index.module.js"
 } }
 </script>
-<script src="script.js?v=17"></script>
+<script src="script.js?v=20"></script>
 <script src="pipeline.js?v=15"></script>
 <script type="module" src="viewer.js?v=15"></script>
 </body>
